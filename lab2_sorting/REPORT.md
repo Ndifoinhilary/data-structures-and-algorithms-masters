@@ -11,7 +11,7 @@ All code is in `lab2_sorting/sorting.py`. Every sort returns a new sorted list a
 | Algorithm | Variants | Notes |
 |---|---|---|
 | QuickSort | pivot = first element, middle element, median-of-three | Hoare partitioning; explicit stack instead of recursion |
-| MergeSort | recursive (top-down) and iterative (bottom-up) | Share one `_merge` function; stable |
+| MergeSort | recursive (top-down) and iterative (bottom-up) | Share one `merge_ranges` function; stable |
 | HeapSort | uses a `heapify` function | Builds a max-heap, then repeatedly moves the max to the end |
 
 Two design choices worth mentioning:

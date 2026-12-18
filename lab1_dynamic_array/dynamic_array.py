@@ -5,7 +5,7 @@ class DynamicArray:
     """Array that grows by doubling its capacity when it runs out of room.
 
     `_slots` is a plain Python list that is created with a fixed length and is
-    never appended to or popped. We only ever read and write `_slots[i]`, so it
+    never appended to or popped. We only ever read and write `_slots[position]`, so it
     behaves like a classic fixed-size array. All growing, shifting and copying
     is done by hand in this class.
     """
@@ -42,8 +42,8 @@ class DynamicArray:
     def _resize(self, new_capacity):
         """Allocate a bigger block and copy every item across."""
         new_slots = [None] * new_capacity
-        for i in range(self._size):
-            new_slots[i] = self._slots[i]
+        for item_index in range(self._size):
+            new_slots[item_index] = self._slots[item_index]
         self._slots = new_slots
         self._capacity = new_capacity
 
@@ -63,8 +63,8 @@ class DynamicArray:
         if self._size == self._capacity:
             self._resize(self._capacity * 2)
         # Walk from the back so we never overwrite an item we still need.
-        for i in range(self._size, index, -1):
-            self._slots[i] = self._slots[i - 1]
+        for target_index in range(self._size, index, -1):
+            self._slots[target_index] = self._slots[target_index - 1]
         self._slots[index] = value
         self._size += 1
 
@@ -72,8 +72,8 @@ class DynamicArray:
         """Remove and return the item at `index`, shifting later items left."""
         index = self._normalize_index(index)
         removed = self._slots[index]
-        for i in range(index, self._size - 1):
-            self._slots[i] = self._slots[i + 1]
+        for target_index in range(index, self._size - 1):
+            self._slots[target_index] = self._slots[target_index + 1]
         self._size -= 1
         self._slots[self._size] = None  # don't keep a stale reference alive
         self._shrink_if_sparse()
@@ -91,7 +91,7 @@ class DynamicArray:
 
     def search(self, value):
         """Return the index of the first item equal to `value`, or -1."""
-        for i in range(self._size):  # only look at used slots
-            if self._slots[i] == value:
-                return i
+        for item_index in range(self._size):  # only look at used slots
+            if self._slots[item_index] == value:
+                return item_index
         return -1

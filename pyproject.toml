@@ -27,4 +27,3 @@ dev = [
 # Each lab is a top-level folder (lab1_dynamic_array/, lab2_sorting/, ...);
 # this lets tests import them as packages.
 pythonpath = ["."]
-testpaths = ["lab1_dynamic_array", "lab2_sorting"]

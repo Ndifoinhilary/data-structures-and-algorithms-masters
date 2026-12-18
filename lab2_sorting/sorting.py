@@ -2,6 +2,12 @@
 
 Every public sort takes a list and returns a NEW sorted list. The input list
 is never modified.
+
+A note on index names used below:
+  * "first_index" / "last_index" describe an INCLUSIVE range: both positions
+    are part of the range (used by QuickSort).
+  * "start" / "end" describe a HALF-OPEN range: `start` is included but `end`
+    is the position just past the range, like Python slices (used by MergeSort).
 """
 
 # =============================================================================
@@ -20,25 +26,27 @@ is never modified.
 #     list full of duplicates doesn't become quadratic.
 
 
-def _pivot_first(a, lo, hi):
-    return lo
+def _pivot_first(values, first_index, last_index):
+    return first_index
 
 
-def _pivot_middle(a, lo, hi):
-    return (lo + hi) // 2
+def _pivot_middle(values, first_index, last_index):
+    return (first_index + last_index) // 2
 
 
-def _pivot_median_of_three(a, lo, hi):
-    """Index of the median of a[lo], a[mid], a[hi]."""
-    mid = (lo + hi) // 2
-    x, y, z = a[lo], a[mid], a[hi]
-    if x < y:
-        if y < z:
-            return mid
-        return hi if x < z else lo
-    if x < z:
-        return lo
-    return hi if y < z else mid
+def _pivot_median_of_three(values, first_index, last_index):
+    """Index of the median of the first, middle and last values of the range."""
+    middle_index = (first_index + last_index) // 2
+    first_value = values[first_index]
+    middle_value = values[middle_index]
+    last_value = values[last_index]
+    if first_value < middle_value:
+        if middle_value < last_value:
+            return middle_index  # first < middle < last
+        return last_index if first_value < last_value else first_index
+    if first_value < last_value:
+        return first_index  # middle <= first < last
+    return last_index if middle_value < last_value else middle_index
 
 
 _PIVOT_STRATEGIES = {
@@ -48,33 +56,35 @@ _PIVOT_STRATEGIES = {
 }
 
 
-def _partition(a, lo, hi, pivot_index):
-    """Rearrange a[lo..hi] around a pivot and return the split point p.
+def _partition(values, first_index, last_index, pivot_index):
+    """Rearrange values[first_index..last_index] around a pivot; return the split index.
 
-    Afterwards every item in a[lo..p] is <= every item in a[p+1..hi], and both
-    parts are non-empty, so the next round always works on smaller ranges.
+    Afterwards every item in values[first_index..split_index] is <= every item in
+    values[split_index+1..last_index], and both parts are non-empty, so the next
+    round always works on smaller ranges.
     """
     # Move the chosen pivot to the front so we can treat "first element" as the
     # pivot no matter which strategy picked it. This is what makes Hoare's
     # scheme guaranteed to terminate.
-    a[lo], a[pivot_index] = a[pivot_index], a[lo]
-    pivot = a[lo]
+    values[first_index], values[pivot_index] = values[pivot_index], values[first_index]
+    pivot_value = values[first_index]
 
-    i = lo - 1
-    j = hi + 1
+    left_scan = first_index - 1
+    right_scan = last_index + 1
     while True:
-        i += 1
-        while a[i] < pivot:  # walk right past items already on the correct side
-            i += 1
-        j -= 1
-        while a[j] > pivot:  # walk left past items already on the correct side
-            j -= 1
-        if i >= j:  # the two walkers met: partition is done
-            return j
-        a[i], a[j] = a[j], a[i]  # both are on the wrong side: swap them
+        left_scan += 1
+        while values[left_scan] < pivot_value:  # skip items already on the correct side
+            left_scan += 1
+        right_scan -= 1
+        while values[right_scan] > pivot_value:  # skip items already on the correct side
+            right_scan -= 1
+        if left_scan >= right_scan:  # the two scans met: partition is done
+            return right_scan
+        # Both items are on the wrong side: swap them.
+        values[left_scan], values[right_scan] = values[right_scan], values[left_scan]
 
 
-def quicksort(arr, pivot="median_of_three"):
+def quicksort(items, pivot="median_of_three"):
     """Sort with QuickSort. `pivot` is "first", "middle" or "median_of_three"."""
     if pivot not in _PIVOT_STRATEGIES:
         raise ValueError(
@@ -82,21 +92,24 @@ def quicksort(arr, pivot="median_of_three"):
         )
     choose_pivot = _PIVOT_STRATEGIES[pivot]
 
-    a = list(arr)
-    stack = [(0, len(a) - 1)]  # ranges still waiting to be sorted
-    while stack:
-        lo, hi = stack.pop()
-        while lo < hi:
-            split = _partition(a, lo, hi, choose_pivot(a, lo, hi))
+    values = list(items)
+    ranges_to_sort = [(0, len(values) - 1)]  # (first_index, last_index) pairs
+    while ranges_to_sort:
+        first_index, last_index = ranges_to_sort.pop()
+        while first_index < last_index:
+            pivot_index = choose_pivot(values, first_index, last_index)
+            split_index = _partition(values, first_index, last_index, pivot_index)
             # Keep working on the smaller side right now and park the larger
             # side on the stack. That keeps the stack at O(log n) entries.
-            if split - lo < hi - split:
-                stack.append((split + 1, hi))
-                hi = split
+            left_size = split_index - first_index + 1
+            right_size = last_index - split_index
+            if left_size < right_size:
+                ranges_to_sort.append((split_index + 1, last_index))
+                last_index = split_index
             else:
-                stack.append((lo, split))
-                lo = split + 1
-    return a
+                ranges_to_sort.append((first_index, split_index))
+                first_index = split_index + 1
+    return values
 
 
 # =============================================================================
@@ -105,101 +118,107 @@ def quicksort(arr, pivot="median_of_three"):
 #
 # Idea: split in half, sort each half, then MERGE the two sorted halves by
 # repeatedly taking the smaller front item. Both versions below share the same
-# `_merge`; they only differ in how they decide which ranges to merge.
+# `merge_ranges`; they only differ in how they decide which ranges to merge.
 
 
-def _merge(a, aux, lo, mid, hi):
-    """Merge sorted a[lo:mid] and a[mid:hi] so that a[lo:hi] is sorted.
+def merge_ranges(values, scratch, start, middle, end):
+    """Merge sorted values[start:middle] and values[middle:end] so values[start:end] is sorted.
 
-    `aux` is scratch space of the same length as `a`.
+    `scratch` is a temporary list of the same length as `values`.
     """
-    i, j, k = lo, mid, lo
-    while i < mid and j < hi:
-        # "<=" (not "<") takes from the left half on ties, which keeps equal
+    left_index = start  # next unused item in the left run
+    right_index = middle  # next unused item in the right run
+    output_index = start  # where the next smallest item goes in `scratch`
+    while left_index < middle and right_index < end:
+        # "<=" (not "<") takes from the left run on ties, which keeps equal
         # items in their original order. That property is called "stable".
-        if a[i] <= a[j]:
-            aux[k] = a[i]
-            i += 1
+        if values[left_index] <= values[right_index]:
+            scratch[output_index] = values[left_index]
+            left_index += 1
         else:
-            aux[k] = a[j]
-            j += 1
-        k += 1
-    # One side ran out; the other side's leftovers are already in order.
-    aux[k:hi] = a[i:mid] if i < mid else a[j:hi]
-    a[lo:hi] = aux[lo:hi]
+            scratch[output_index] = values[right_index]
+            right_index += 1
+        output_index += 1
+    # One run ran out; the other run's leftovers are already in order.
+    if left_index < middle:
+        scratch[output_index:end] = values[left_index:middle]
+    else:
+        scratch[output_index:end] = values[right_index:end]
+    values[start:end] = scratch[start:end]
 
 
-def _merge_sort_range(a, aux, lo, hi):
-    if hi - lo <= 1:  # 0 or 1 items are already sorted
+def _merge_sort_range(values, scratch, start, end):
+    if end - start <= 1:  # 0 or 1 items are already sorted
         return
-    mid = (lo + hi) // 2
-    _merge_sort_range(a, aux, lo, mid)
-    _merge_sort_range(a, aux, mid, hi)
-    _merge(a, aux, lo, mid, hi)
+    middle = (start + end) // 2
+    _merge_sort_range(values, scratch, start, middle)
+    _merge_sort_range(values, scratch, middle, end)
+    merge_ranges(values, scratch, start, middle, end)
 
 
-def merge_sort_recursive(arr):
+def merge_sort_recursive(items):
     """Top-down MergeSort: split in half, sort both halves, merge."""
-    a = list(arr)
-    _merge_sort_range(a, [None] * len(a), 0, len(a))
-    return a
+    values = list(items)
+    _merge_sort_range(values, [None] * len(values), 0, len(values))
+    return values
 
 
-def merge_sort_iterative(arr):
+def merge_sort_iterative(items):
     """Bottom-up MergeSort: merge runs of 1, then 2, then 4, ... no recursion."""
-    a = list(arr)
-    n = len(a)
-    aux = [None] * n
-    width = 1  # current size of the already-sorted runs
-    while width < n:
-        for lo in range(0, n, 2 * width):
-            mid = min(lo + width, n)
-            hi = min(lo + 2 * width, n)
-            if mid < hi:  # a lone leftover run has nothing to merge with
-                _merge(a, aux, lo, mid, hi)
-        width *= 2
-    return a
+    values = list(items)
+    item_count = len(values)
+    scratch = [None] * item_count
+    run_length = 1  # current size of the already-sorted runs
+    while run_length < item_count:
+        for start in range(0, item_count, 2 * run_length):
+            middle = min(start + run_length, item_count)
+            end = min(start + 2 * run_length, item_count)
+            if middle < end:  # a lone leftover run has nothing to merge with
+                merge_ranges(values, scratch, start, middle, end)
+        run_length *= 2
+    return values
 
 
 # =============================================================================
 # HeapSort
 # =============================================================================
 #
-# A "max-heap" is a list viewed as a tree: the children of index i live at
-# 2i+1 and 2i+2, and every parent is >= its children, so the biggest item is
-# always at index 0.
+# A "max-heap" is a list viewed as a tree: the children of the item at
+# `root_index` live at 2*root_index+1 and 2*root_index+2, and every parent is
+# >= its children, so the biggest item is always at index 0.
 
 
-def heapify(arr, heap_size, i):
-    """Sink arr[i] down until the subtree rooted at i is a valid max-heap.
+def heapify(values, heap_size, root_index):
+    """Sink values[root_index] down until the subtree rooted there is a valid max-heap.
 
-    Assumes the subtrees below i are already valid heaps. Only the first
-    `heap_size` items count as part of the heap.
+    Assumes the subtrees below `root_index` are already valid heaps. Only the
+    first `heap_size` items count as part of the heap.
     """
     while True:
-        left = 2 * i + 1
-        right = left + 1
-        largest = i
-        if left < heap_size and arr[left] > arr[largest]:
-            largest = left
-        if right < heap_size and arr[right] > arr[largest]:
-            largest = right
-        if largest == i:  # parent already >= both children: done
+        left_child = 2 * root_index + 1
+        right_child = left_child + 1
+        largest_index = root_index
+        if left_child < heap_size and values[left_child] > values[largest_index]:
+            largest_index = left_child
+        if right_child < heap_size and values[right_child] > values[largest_index]:
+            largest_index = right_child
+        if largest_index == root_index:  # parent already >= both children: done
             return
-        arr[i], arr[largest] = arr[largest], arr[i]
-        i = largest  # keep sinking the item we just pushed down
+        values[root_index], values[largest_index] = values[largest_index], values[root_index]
+        root_index = largest_index  # keep sinking the item we just pushed down
 
 
-def heap_sort(arr):
+def heap_sort(items):
     """Build a max-heap, then repeatedly move the biggest item to the end."""
-    a = list(arr)
-    n = len(a)
+    values = list(items)
+    item_count = len(values)
     # Phase 1: turn the whole list into a heap. Leaves (the second half) are
     # already one-item heaps, so start at the last parent and go backwards.
-    for i in range(n // 2 - 1, -1, -1):
-        heapify(a, n, i)
+    last_parent_index = item_count // 2 - 1
+    for parent_index in range(last_parent_index, -1, -1):
+        heapify(values, item_count, parent_index)
     # Phase 2: swap the max to the end, shrink the heap by one, repair the root.
-    for end in range(n - 1, 0, -1):
-        a[0], a[end] = a[end], a[0]
-        heapify(a, end, 0)
-    return a
+    for last_heap_index in range(item_count - 1, 0, -1):
+        values[0], values[last_heap_index] = values[last_heap_index], values[0]
+        heapify(values, last_heap_index, 0)
+    return values

@@ -24,20 +24,20 @@ OUTPUT_PNG = Path(__file__).parent / "results" / "lab1_dynamic_array.png"
 # times per sample and divide.
 _ADAPTERS = {
     "DynamicArray": {
-        "access": (lambda c: c[len(c) // 2], None, 1000),
-        "search (missing)": (lambda c: c.search(-1), None, 1),
-        "insert at front": (lambda c: c.insert(0, 0), lambda c: c.delete(0), 1),
-        "insert at end": (lambda c: c.append(0), lambda c: c.delete(-1), 1),
-        "delete at front": (lambda c: c.delete(0), lambda c: c.insert(0, 0), 1),
-        "delete at end": (lambda c: c.delete(-1), lambda c: c.append(0), 1),
+        "access": (lambda container: container[len(container) // 2], None, 1000),
+        "search (missing)": (lambda container: container.search(-1), None, 1),
+        "insert at front": (lambda container: container.insert(0, 0), lambda container: container.delete(0), 1),
+        "insert at end": (lambda container: container.append(0), lambda container: container.delete(-1), 1),
+        "delete at front": (lambda container: container.delete(0), lambda container: container.insert(0, 0), 1),
+        "delete at end": (lambda container: container.delete(-1), lambda container: container.append(0), 1),
     },
     "list": {
-        "access": (lambda c: c[len(c) // 2], None, 1000),
-        "search (missing)": (lambda c: -1 in c, None, 1),
-        "insert at front": (lambda c: c.insert(0, 0), lambda c: c.pop(0), 1),
-        "insert at end": (lambda c: c.append(0), lambda c: c.pop(), 1),
-        "delete at front": (lambda c: c.pop(0), lambda c: c.insert(0, 0), 1),
-        "delete at end": (lambda c: c.pop(), lambda c: c.append(0), 1),
+        "access": (lambda container: container[len(container) // 2], None, 1000),
+        "search (missing)": (lambda container: -1 in container, None, 1),
+        "insert at front": (lambda container: container.insert(0, 0), lambda container: container.pop(0), 1),
+        "insert at end": (lambda container: container.append(0), lambda container: container.pop(), 1),
+        "delete at front": (lambda container: container.pop(0), lambda container: container.insert(0, 0), 1),
+        "delete at end": (lambda container: container.pop(), lambda container: container.append(0), 1),
     },
 }
 
@@ -47,15 +47,15 @@ _ADAPTERS = {
 OPERATIONS = list(_ADAPTERS["DynamicArray"]) + ["append (amortized)"]
 
 
-def build_dynamic_array(n):
-    arr = DynamicArray()
-    for i in range(n):
-        arr.append(i)
-    return arr
+def build_dynamic_array(item_count):
+    array = DynamicArray()
+    for value in range(item_count):
+        array.append(value)
+    return array
 
 
-def build_list(n):
-    return list(range(n))
+def build_list(item_count):
+    return list(range(item_count))
 
 
 _BUILDERS = {"DynamicArray": build_dynamic_array, "list": build_list}
@@ -75,33 +75,33 @@ def time_operation(action, undo, inner_reps, repeats):
     return statistics.median(samples)
 
 
-def _time_amortized_append(build, n, repeats):
+def _time_amortized_append(build, item_count, repeats):
     samples = []
     for _ in range(repeats):
         start = perf_counter()
-        build(n)
-        samples.append((perf_counter() - start) / n)
+        build(item_count)
+        samples.append((perf_counter() - start) / item_count)
     return statistics.median(samples)
 
 
 def run_benchmarks(sizes=DEFAULT_SIZES, repeats=DEFAULT_REPEATS):
     """Return {implementation: {operation: [seconds for each size]}}."""
     results = {
-        impl: {op: [] for op in OPERATIONS} for impl in _ADAPTERS
+        implementation: {operation_name: [] for operation_name in OPERATIONS} for implementation in _ADAPTERS
     }
-    for n in sizes:
-        for impl, ops in _ADAPTERS.items():
-            container = _BUILDERS[impl](n)
-            for op, (action, undo, inner_reps) in ops.items():
+    for item_count in sizes:
+        for implementation, operations in _ADAPTERS.items():
+            container = _BUILDERS[implementation](item_count)
+            for operation_name, (action, undo, inner_reps) in operations.items():
                 seconds = time_operation(
                     action=lambda: action(container),
                     undo=(lambda: undo(container)) if undo else None,
                     inner_reps=inner_reps,
                     repeats=repeats,
                 )
-                results[impl][op].append(seconds)
-            results[impl]["append (amortized)"].append(
-                _time_amortized_append(_BUILDERS[impl], n, max(3, repeats // 5))
+                results[implementation][operation_name].append(seconds)
+            results[implementation]["append (amortized)"].append(
+                _time_amortized_append(_BUILDERS[implementation], item_count, max(3, repeats // 5))
             )
     return results
 
@@ -110,12 +110,12 @@ def print_table(results, sizes):
     header = f"{'operation':<22}{'size':>9}{'DynamicArray':>16}{'list':>14}{'ratio':>9}"
     print(header)
     print("-" * len(header))
-    for op in OPERATIONS:
-        for i, n in enumerate(sizes):
-            ours = results["DynamicArray"][op][i]
-            builtin = results["list"][op][i]
+    for operation_name in OPERATIONS:
+        for size_index, item_count in enumerate(sizes):
+            ours = results["DynamicArray"][operation_name][size_index]
+            builtin = results["list"][operation_name][size_index]
             print(
-                f"{op:<22}{n:>9,}{ours * 1e6:>13.3f} us{builtin * 1e6:>11.3f} us"
+                f"{operation_name:<22}{item_count:>9,}{ours * 1e6:>13.3f} us{builtin * 1e6:>11.3f} us"
                 f"{ours / builtin:>8.1f}x"
             )
         print()
@@ -127,25 +127,25 @@ def plot_results(results, sizes, path=OUTPUT_PNG):
     matplotlib.use("Agg")  # draw to a file, no window needed
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(2, 4, figsize=(18, 8))
+    figure, axes = plt.subplots(2, 4, figsize=(18, 8))
     flat_axes = list(axes.flat)
-    for ax, op in zip(flat_axes, OPERATIONS):
-        for impl in results:
-            ax.plot(sizes, [t * 1e6 for t in results[impl][op]], marker="o", label=impl)
-        ax.set_title(op)
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.set_xlabel("number of items (n)")
-        ax.set_ylabel("time per operation (microseconds)")
-        ax.grid(True, which="both", alpha=0.3)
-        ax.legend()
-    for ax in flat_axes[len(OPERATIONS):]:
-        ax.set_visible(False)
-    fig.suptitle("Lab 1: DynamicArray vs built-in list (log-log scale)")
-    fig.tight_layout()
+    for axis, operation_name in zip(flat_axes, OPERATIONS):
+        for implementation in results:
+            axis.plot(sizes, [t * 1e6 for t in results[implementation][operation_name]], marker="o", label=implementation)
+        axis.set_title(operation_name)
+        axis.set_xscale("log")
+        axis.set_yscale("log")
+        axis.set_xlabel("number of items (n)")
+        axis.set_ylabel("time per operation (microseconds)")
+        axis.grid(True, which="both", alpha=0.3)
+        axis.legend()
+    for axis in flat_axes[len(OPERATIONS):]:
+        axis.set_visible(False)
+    figure.suptitle("Lab 1: DynamicArray vs built-in list (log-log scale)")
+    figure.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=130)
-    plt.close(fig)
+    figure.savefig(path, dpi=130)
+    plt.close(figure)
     return path
 
 

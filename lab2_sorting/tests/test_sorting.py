@@ -187,3 +187,13 @@ def test_median_of_three_looks_at_first_middle_and_last_of_the_range():
     a = [99, 99, 3, 99, 1, 99, 2, 99, 99]  # range 2..6: first=3, mid=1, last=2
     index = _pivot_median_of_three(a, 2, 6)
     assert a[index] == 2
+
+
+# --- merge_ranges is public: other labs build on it -----------------------------
+
+def test_merge_ranges_merges_two_adjacent_sorted_runs_in_place():
+    from lab2_sorting.sorting import merge_ranges
+
+    a = [9, 1, 4, 8, 2, 3, 7, 0]  # runs a[1:4] = [1,4,8] and a[4:7] = [2,3,7]
+    merge_ranges(a, [None] * len(a), 1, 4, 7)
+    assert a == [9, 1, 2, 3, 4, 7, 8, 0]  # only a[1:7] touched
