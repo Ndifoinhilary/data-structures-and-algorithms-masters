@@ -1,0 +1,16 @@
+{
+  "what": "Simulated L3 misses of the C cache-aware MergeSort at 10,000,000 items for four block sizes (standard, top-down: 10,698,661 in lab3_results.json)",
+  "how": "native.run_sim('cache_aware', 10_000_000, block_size) after native.build(); the simulator is deterministic, so machine load does not change these counts",
+  "l3_misses_by_block_size": {
+    "2048": 21661897,
+    "32768": 16663545,
+    "262144": 12923177,
+    "1048576": 10427993
+  },
+  "whole_array_passes_after_block_phase": {
+    "2048": 13,
+    "32768": 9,
+    "262144": 6,
+    "1048576": 4
+  }
+}

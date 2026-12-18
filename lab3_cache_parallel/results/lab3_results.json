@@ -1,0 +1,447 @@
+{
+  "environment": {
+    "python": "3.14.7",
+    "gil_enabled": true,
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 8,
+    "load_average_start": 8.42,
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "cache_model": "L1d 32K 8-way, L2 256K 4-way, L3 8M 16-way, 64B lines, LRU (simulated)",
+    "load_average_end": 5.5,
+    "sweeps_rerun": {
+      "repeats": 7,
+      "load_average_start": 3.12,
+      "load_average_end": 11.29
+    }
+  },
+  "sizes": [
+    10000,
+    100000,
+    1000000,
+    10000000
+  ],
+  "python": {
+    "standard": [
+      0.02485271100886166,
+      0.3073024390032515,
+      4.074225835007383,
+      63.83597906999057
+    ],
+    "cache_aware": [
+      0.023936328012496233,
+      0.29308611201122403,
+      4.00243992099422,
+      63.51836706598988
+    ],
+    "threads": [
+      0.025216451002052054,
+      0.2927625840238761,
+      5.0203770179941785,
+      79.50353471902781
+    ],
+    "processes": [
+      0.012664370005950332,
+      0.09874518201104365,
+      1.3601868230034597,
+      36.88106822100235
+    ]
+  },
+  "block_sweep": {
+    "n": 1000000,
+    "standard": 3.688702790008392,
+    "blocks": {
+      "1": {
+        "block_size": 1,
+        "block_sort_seconds": 0.1472926090063993,
+        "merge_seconds": 5.038165467005456,
+        "total_seconds": 5.185458076011855
+      },
+      "16": {
+        "block_size": 16,
+        "block_sort_seconds": 0.9400149499997497,
+        "merge_seconds": 4.073948102013674,
+        "total_seconds": 5.013963052013423
+      },
+      "128": {
+        "block_size": 128,
+        "block_sort_seconds": 1.2413791510043666,
+        "merge_seconds": 3.3444910899852403,
+        "total_seconds": 4.585870240989607
+      },
+      "1024": {
+        "block_size": 1024,
+        "block_sort_seconds": 1.6442674229911063,
+        "merge_seconds": 2.4906498460040893,
+        "total_seconds": 4.134917268995196
+      },
+      "4096": {
+        "block_size": 4096,
+        "block_sort_seconds": 2.306454515986843,
+        "merge_seconds": 1.834625240007881,
+        "total_seconds": 4.141079755994724
+      },
+      "32768": {
+        "block_size": 32768,
+        "block_sort_seconds": 3.997504363011103,
+        "merge_seconds": 1.2007848549983464,
+        "total_seconds": 5.1982892180094495
+      },
+      "262144": {
+        "block_size": 262144,
+        "block_sort_seconds": 4.934665464999853,
+        "merge_seconds": 0.3272979320026934,
+        "total_seconds": 5.261963397002546
+      },
+      "1000000": {
+        "block_size": 1000000,
+        "block_sort_seconds": 4.904907688003732,
+        "merge_seconds": 7.530034054070711e-07,
+        "total_seconds": 4.904908441007137
+      }
+    }
+  },
+  "worker_sweep": {
+    "n": 1000000,
+    "sequential": 4.236581736011431,
+    "threads": {
+      "1": {
+        "workers": 1,
+        "sort_seconds": 5.042534464009805,
+        "merge_seconds": 7.121899398043752e-05,
+        "total_seconds": 5.042605683003785
+      },
+      "2": {
+        "workers": 2,
+        "sort_seconds": 5.074672917980934,
+        "merge_seconds": 0.19909999999799766,
+        "total_seconds": 5.273772917978931
+      },
+      "4": {
+        "workers": 4,
+        "sort_seconds": 5.20076404500287,
+        "merge_seconds": 0.5359293859801255,
+        "total_seconds": 5.736693430982996
+      },
+      "8": {
+        "workers": 8,
+        "sort_seconds": 4.432730245986022,
+        "merge_seconds": 0.6570875259931199,
+        "total_seconds": 5.089817771979142
+      }
+    },
+    "processes": {
+      "1": {
+        "workers": 1,
+        "sort_seconds": 3.8736334860150237,
+        "merge_seconds": 0.0022994419850874692,
+        "total_seconds": 3.875932928000111
+      },
+      "2": {
+        "workers": 2,
+        "sort_seconds": 1.9674100179981906,
+        "merge_seconds": 0.12400139900273643,
+        "total_seconds": 2.091411417000927
+      },
+      "4": {
+        "workers": 4,
+        "sort_seconds": 1.4288657959841657,
+        "merge_seconds": 0.2599556030181702,
+        "total_seconds": 1.688821399002336
+      },
+      "8": {
+        "workers": 8,
+        "sort_seconds": 1.1534136700211093,
+        "merge_seconds": 0.4721131759870332,
+        "total_seconds": 1.6255268460081425
+      }
+    }
+  },
+  "native_timing": {
+    "standard": [
+      0.000813235,
+      0.010176817,
+      0.115120808,
+      1.289785108
+    ],
+    "cache_aware": {
+      "1": [
+        0.000759678,
+        0.009797842,
+        0.116698789,
+        1.465122147
+      ],
+      "256": [
+        0.000785089,
+        0.009411642,
+        0.110004407,
+        1.565325989
+      ],
+      "2048": [
+        0.000767463,
+        0.009517787,
+        0.114143739,
+        1.583771216
+      ],
+      "8192": [
+        0.000753519,
+        0.009386281,
+        0.111166859,
+        1.282518866
+      ],
+      "65536": [
+        0.000734499,
+        0.009799099,
+        0.10257072,
+        1.22111632
+      ]
+    }
+  },
+  "cache_profile": {
+    "standard": {
+      "10000": {
+        "L1": {
+          "accesses": 544463,
+          "hits": 538871,
+          "misses": 5592
+        },
+        "L2": {
+          "accesses": 5592,
+          "hits": 4342,
+          "misses": 1250
+        },
+        "L3": {
+          "accesses": 1250,
+          "hits": 0,
+          "misses": 1250
+        }
+      },
+      "100000": {
+        "L1": {
+          "accesses": 6775711,
+          "hits": 6640932,
+          "misses": 134779
+        },
+        "L2": {
+          "accesses": 134779,
+          "hits": 75250,
+          "misses": 59529
+        },
+        "L3": {
+          "accesses": 59529,
+          "hits": 47029,
+          "misses": 12500
+        }
+      },
+      "1000000": {
+        "L1": {
+          "accesses": 80805695,
+          "hits": 78684137,
+          "misses": 2121558
+        },
+        "L2": {
+          "accesses": 2121558,
+          "hits": 750991,
+          "misses": 1370567
+        },
+        "L3": {
+          "accesses": 1370567,
+          "hits": 1245567,
+          "misses": 125000
+        }
+      },
+      "10000000": {
+        "L1": {
+          "accesses": 942891135,
+          "hits": 912483000,
+          "misses": 30408135
+        },
+        "L2": {
+          "accesses": 30408135,
+          "hits": 7788995,
+          "misses": 22619140
+        },
+        "L3": {
+          "accesses": 22619140,
+          "hits": 11920479,
+          "misses": 10698661
+        }
+      }
+    },
+    "cache_aware_B1": {
+      "10000": {
+        "L1": {
+          "accesses": 555279,
+          "hits": 535982,
+          "misses": 19297
+        },
+        "L2": {
+          "accesses": 19297,
+          "hits": 18047,
+          "misses": 1250
+        },
+        "L3": {
+          "accesses": 1250,
+          "hits": 0,
+          "misses": 1250
+        }
+      },
+      "100000": {
+        "L1": {
+          "accesses": 6871967,
+          "hits": 6598479,
+          "misses": 273488
+        },
+        "L2": {
+          "accesses": 273488,
+          "hits": 40278,
+          "misses": 233210
+        },
+        "L3": {
+          "accesses": 233210,
+          "hits": 220710,
+          "misses": 12500
+        }
+      },
+      "1000000": {
+        "L1": {
+          "accesses": 80922175,
+          "hits": 77426871,
+          "misses": 3495304
+        },
+        "L2": {
+          "accesses": 3495304,
+          "hits": 382329,
+          "misses": 3112975
+        },
+        "L3": {
+          "accesses": 3112975,
+          "hits": 2987975,
+          "misses": 125000
+        }
+      }
+    },
+    "cache_aware_B2048": {
+      "10000": {
+        "L1": {
+          "accesses": 555279,
+          "hits": 548474,
+          "misses": 6805
+        },
+        "L2": {
+          "accesses": 6805,
+          "hits": 5555,
+          "misses": 1250
+        },
+        "L3": {
+          "accesses": 1250,
+          "hits": 0,
+          "misses": 1250
+        }
+      },
+      "100000": {
+        "L1": {
+          "accesses": 6871967,
+          "hits": 6723451,
+          "misses": 148516
+        },
+        "L2": {
+          "accesses": 148516,
+          "hits": 40263,
+          "misses": 108253
+        },
+        "L3": {
+          "accesses": 108253,
+          "hits": 95753,
+          "misses": 12500
+        }
+      },
+      "1000000": {
+        "L1": {
+          "accesses": 80922175,
+          "hits": 78676775,
+          "misses": 2245400
+        },
+        "L2": {
+          "accesses": 2245400,
+          "hits": 382329,
+          "misses": 1863071
+        },
+        "L3": {
+          "accesses": 1863071,
+          "hits": 1738071,
+          "misses": 125000
+        }
+      },
+      "10000000": {
+        "L1": {
+          "accesses": 956592767,
+          "hits": 924930495,
+          "misses": 31662272
+        },
+        "L2": {
+          "accesses": 31662272,
+          "hits": 3801236,
+          "misses": 27861036
+        },
+        "L3": {
+          "accesses": 27861036,
+          "hits": 6199139,
+          "misses": 21661897
+        }
+      }
+    },
+    "cache_aware_B32768": {
+      "10000": {
+        "L1": {
+          "accesses": 555279,
+          "hits": 535982,
+          "misses": 19297
+        },
+        "L2": {
+          "accesses": 19297,
+          "hits": 18047,
+          "misses": 1250
+        },
+        "L3": {
+          "accesses": 1250,
+          "hits": 0,
+          "misses": 1250
+        }
+      },
+      "100000": {
+        "L1": {
+          "accesses": 6871967,
+          "hits": 6600571,
+          "misses": 271396
+        },
+        "L2": {
+          "accesses": 271396,
+          "hits": 212276,
+          "misses": 59120
+        },
+        "L3": {
+          "accesses": 59120,
+          "hits": 46620,
+          "misses": 12500
+        }
+      },
+      "1000000": {
+        "L1": {
+          "accesses": 80922175,
+          "hits": 77426871,
+          "misses": 3495304
+        },
+        "L2": {
+          "accesses": 3495304,
+          "hits": 2132017,
+          "misses": 1363287
+        },
+        "L3": {
+          "accesses": 1363287,
+          "hits": 1238287,
+          "misses": 125000
+        }
+      }
+    }
+  }
+}
