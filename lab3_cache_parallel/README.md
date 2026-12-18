@@ -17,7 +17,7 @@ Four MergeSort variants, a benchmark for all of them, and a cache profile.
 | `parallel.py` | `merge_sort_parallel_threads`, `merge_sort_parallel_processes` |
 | `native/sortsim.c`, `native.py` | The same two sorts in C, plus a small cache simulator; `native.py` builds it with `gcc` and drives it |
 | `bench_lab3.py` | The whole benchmark (5 experiments); writes `results/lab3_results.json` and `results/lab3_benchmark.png` |
-| `scripts/cachegrind.sh` | Runs the real `valgrind --tool=cachegrind` on the C port. **Never run here (see below)** |
+| `cachegrind.py`, `scripts/cachegrind.sh` | Run the real `valgrind --tool=cachegrind` on the C port and parse its summary (`results/lab3_cachegrind.json`); the script is the plain command-line version |
 | `tests/` | Unit tests for the sorts, the C port, the simulator and the benchmark's helpers |
 | `REPORT.md` | Results and analysis (a draft: rewrite it in your own words) |
 
@@ -43,16 +43,23 @@ The full run at 10M items needs several GB of memory; the script checks availabl
 4. **Native (C) timing**: the same two algorithms in C, where there is no interpreter hiding the memory behaviour.
 5. **Simulated cache misses**: the C sort run under a small simulator of this machine's caches (L1 32 KiB 8-way, L2 256 KiB 4-way, L3 8 MiB 16-way, 64-byte lines, LRU) that counts hits and misses per level.
 
-## Why a simulator instead of cachegrind
+## Cachegrind and the simulator
 
-The lab sheet asks for `valgrind --tool=cachegrind`. On this machine valgrind is not
-installed and there is no root access to install it (`perf` is also blocked), so
-I could not run it. Two things follow:
+The lab sheet asks for `valgrind --tool=cachegrind`. valgrind is not installed here and
+I have no root, so I unpacked Ubuntu's `valgrind` package into a private folder
+(`apt-get download valgrind && dpkg -x valgrind_*.deb root`, then run it with
+`VALGRIND_LIB=$PWD/root/usr/libexec/valgrind`) and ran it for real:
 
-* `scripts/cachegrind.sh` is the real command, ready to run on a machine that has valgrind, but it is **untested**: only its syntax was checked.
-* The simulator is a *model*, not a measurement of the CPU. It is tested against cases whose answer is known (e.g. reading an array that fits in L1 misses only on the first pass; one that does not fit misses every pass), but it ignores prefetching, other processes sharing the cache, and so on. Treat its numbers as "what an ideal LRU cache would do".
+```
+VALGRIND_LIB=<root>/usr/libexec/valgrind uv run python -m lab3_cache_parallel.cachegrind --valgrind <root>/usr/bin/valgrind
+```
 
-Profiling the C port (rather than the Python script) is deliberate: under cachegrind a Python script mostly shows the interpreter's own memory traffic, and a Python list holds pointers to separately allocated number objects, so the list's layout is not what the cache sees.
+(With a normal valgrind on your PATH just run `uv run python -m lab3_cache_parallel.cachegrind`.
+The profile takes a few minutes; the 10M-item runs dominate.)
+
+* I profiled the **C port**, not the Python script. Under cachegrind a Python script mostly shows the interpreter's own memory traffic, and a Python list holds pointers to separately allocated number objects, so the list's layout is not what the cache sees. The sheet says to agree this with your lecturer.
+* Cachegrind models two data-cache levels only: D1 (first level) and LL (last level, set to this machine's 8 MiB L3). It has no L2, and it is itself a simulation, not a read of hardware counters.
+* My own simulator in `native/sortsim.c` therefore adds the L2 level and serves as a cross-check. It models an ideal LRU cache and counts only the sort's memory accesses. It is tested against cases whose answer is known (e.g. an array that fits in L1 misses only on the first pass; one that does not fit misses every pass). In the report it agrees with cachegrind on the ordering of every version and within 1% (at 1M items) to 18% (at 10M) on last-level misses.
 
 ## Notes on parallel sorting in Python
 

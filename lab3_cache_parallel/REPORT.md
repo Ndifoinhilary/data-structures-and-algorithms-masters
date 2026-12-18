@@ -11,7 +11,7 @@
 * The same standard and cache-aware sorts in **C** (`native/sortsim.c`), also run inside a **cache simulator** (L1 32 KiB 8-way, L2 256 KiB 4-way, L3 8 MiB 16-way, 64-byte lines, LRU).
 * Datasets: random integers, 10K, 100K, 1M and 10M items.
 
-**Cachegrind was not run.** valgrind is not installed on this machine and I have no root access to install it. `scripts/cachegrind.sh` is the real command for a machine that has it, but it has never been executed (only its syntax was checked). The simulator is a model of an ideal LRU cache, not a measurement of the real CPU (no prefetching, no other programs sharing the cache). Ask the lecturer whether it is acceptable as the substitute.
+**Cachegrind was run, on the C port.** valgrind is not installed on this machine and I have no root, so I downloaded Ubuntu's own `valgrind` 3.22.0 package and unpacked it into a private folder (no install needed). I profiled the *C* version of the sorts (built statically, so cachegrind needs no libc debug info) rather than the Python script: under cachegrind a Python script mostly shows the interpreter's own memory traffic, and a Python list holds pointers to separately allocated numbers, so its layout is not what the cache sees. The sheet's tip says to agree this choice with the lecturer, so please confirm it. I did **not** run cachegrind on the Python program itself. Two limits of cachegrind: it models only a first-level data cache (D1, 32 KiB 8-way) and a last-level cache (LL, set to this machine's 8 MiB L3), with no separate L2, and it is itself a cache *simulation*, not a reading of hardware counters. The L2 numbers therefore come from my own simulator (`native/sortsim.c`), which I use as a cross-check: it is an ideal-LRU model with L1/L2/L3, counting only the sort's own memory accesses.
 
 **Machine:** Python 3.14.7 with the GIL **enabled**, 8 cores, shared and busy. Load average was 8.4 when the main benchmark started and 5.5 when it ended, and 3.1 to 11.3 during the worker/block-sweep re-run. Timings are therefore noisy (I saw swings of 15 to 20% between repeated runs of the same configuration); the simulator's counts are exact and repeatable. Each timing is the best of several repeats (5 for up to 100K items, 3 at 1M, 2 at 10M, 7 for the re-run sweeps).
 
@@ -39,7 +39,41 @@ The standard (top-down) sort took 3.69 s in this run.
 * The cache-aware sort is best around B = 1,024 to 4,096 (about 20% faster than B = 1) and gets slower again for B of 32,768 and above. That fits the idea that a block of that size stays in the CPU cache while it is being sorted, but I only measured times, not Python cache misses *(untested)*. The dip at B = 1,024 appeared in both runs I made; B = 4,096 took 5.13 s in the first run and 4.14 s in this one, which shows how noisy it is.
 * Even at its best, the cache-aware sort (4.1 s) **did not beat the standard sort** (3.7 s). In Python, the interpreter's overhead on every comparison and move seems to hide any cache effect *(untested)*.
 
-## 3. Cache behaviour (C port in the simulator)
+## 3. Cache behaviour (C port: cachegrind and the simulator)
+
+### 3a. Cachegrind (`results/lab3_cachegrind.json`)
+
+D1 = first-level data cache (32 KiB), LL = last-level cache (8 MiB). "LL misses" are data accesses that went all the way to memory.
+
+| version | n | D refs | D1 miss rate | LL misses |
+|---|---:|---:|---:|---:|
+| standard | 1,000,000 | 100.8 M | 2.30% | 126,036 |
+| cache-aware B = 1 | 1,000,000 | 90.0 M | 4.10% | 126,036 |
+| cache-aware B = 2,048 | 1,000,000 | 89.0 M | 2.74% | 126,068 |
+| cache-aware B = 32,768 | 1,000,000 | 89.0 M | 4.14% | 126,068 |
+| standard | 10,000,000 | 1,142.9 M | 2.83% | **12,575,081** |
+| cache-aware B = 1 | 10,000,000 | 1,046.6 M | 4.40% | 36,046,018 |
+| cache-aware B = 2,048 | 10,000,000 | 1,036.7 M | 3.24% | 23,546,050 |
+| cache-aware B = 32,768 | 10,000,000 | 1,036.6 M | 4.44% | 18,547,697 |
+
+* At 1M items every version has the same ~126,000 LL misses: the first load of the data (array plus scratch, 8 MB, just fits in the L3). Only the D1 miss rate differs, and it is lowest for the standard sort, then for B = 2,048 (a block of 8 KiB plus 8 KiB scratch fits in D1).
+* At **10M items** (80 MB, far more than the L3) the **standard recursive sort has the fewest LL misses (12.6 M)**. Cache-aware needs a big block to catch up: 36.0 M misses at B = 1, 23.5 M at B = 2,048 and 18.5 M at B = 32,768. The cache-aware sort was not better than the plain recursive one at any size I measured.
+* The cache-aware version makes 9 to 12% fewer data accesses overall (I did not investigate why *(untested)*), but that does not translate into fewer misses.
+
+### 3b. Cachegrind vs my simulator
+
+| version | n | cachegrind D1 miss rate | simulator L1 miss rate | cachegrind LL misses | simulator L3 misses | ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| standard | 1,000,000 | 2.30% | 2.63% | 126,036 | 125,000 | 1.01 |
+| cache-aware B = 2,048 | 1,000,000 | 2.74% | 2.77% | 126,068 | 125,000 | 1.01 |
+| cache-aware B = 32,768 | 1,000,000 | 4.14% | 4.32% | 126,068 | 125,000 | 1.01 |
+| standard | 10,000,000 | 2.83% | 3.22% | 12,575,081 | 10,698,661 | 1.18 |
+| cache-aware B = 2,048 | 10,000,000 | 3.24% | 3.31% | 23,546,050 | 21,661,897 | 1.09 |
+| cache-aware B = 32,768 | 10,000,000 | 4.44% | not run | 18,547,697 | 16,663,545 | 1.11 |
+
+The two tools agree on the ordering of every version and on the 1M numbers (within 1%); at 10M cachegrind reports 9 to 18% more LL misses. Cachegrind counts *every* data access of the program (including generating the random input: 100.8 M accesses at 1M vs 80.9 M in the simulator, which counts only the sort), which probably explains the extra misses *(untested)*. So the simulator is a reasonable stand-in where cachegrind cannot be used, and it also supplies the L2 level cachegrind lacks.
+
+### 3c. Simulator details (L1, L2 and L3; sorting accesses only)
 
 Misses at 1,000,000 items (80.8 million memory accesses each):
 
@@ -82,12 +116,12 @@ The differences at 1M are within noise. At 10M the small blocks (B = 2,048 or le
 ## Conclusions
 
 1. **Parallelism in Python needs processes.** Threads were slower than sequential (GIL); processes gave 2.0 to 3.1 times, bounded by serial merging and data copying.
-2. **Cache-awareness was worth little here.** In Python the interpreter hides it. In the C simulator the standard recursive sort is already cache-friendly, and a cache-aware bottom-up sort only matches it when the block is large enough (it must fit the cache level you care about, and bigger is better as long as it fits).
+2. **Cache-awareness was worth little here.** In Python the interpreter hides it. In C, measured with cachegrind and the simulator, the standard recursive sort is already cache-friendly, and a cache-aware bottom-up sort only matches it when the block is large enough (it must fit the cache level you care about, and bigger is better as long as it fits).
 3. **Compare counts, not percentages, and repeat timings** on a shared machine.
 
 ## Limitations
 
-* No cachegrind (not installed, no root). The simulator is a model of an ideal LRU cache; its numbers were not cross-checked against hardware counters (`perf` is also blocked here).
+* Cachegrind was run only on the C port, not on the Python program, and only has D1 and LL levels; it is a simulation, not hardware counters (`perf` is blocked on this machine, so I could not read real counters). My own simulator is an ideal-LRU model; it agrees with cachegrind within 1% to 18% but it is not a measurement of the CPU.
 * The machine was busy; sizes up to 10M were timed only 2 to 5 times.
 * The process timings reuse one already-started pool of worker processes (created once, outside the timed sort), so the one-off cost of starting processes is not included; a program that sorts once from a cold start would be slower.
 * A single input per size (random integers, one seed). Sorted or duplicate-heavy data was not tested in this lab.
