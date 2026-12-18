@@ -1,0 +1,152 @@
+{
+  "random": {
+    "1000": {
+      "AVL": {
+        "height": 12,
+        "rotation_count": 689,
+        "color_flips": null,
+        "build_seconds": 0.003760976018384099,
+        "search_seconds_per_lookup": 3.8517075998242947e-07
+      },
+      "Red-Black": {
+        "height": 12,
+        "rotation_count": 577,
+        "color_flips": 505,
+        "build_seconds": 0.0009214839956257492,
+        "search_seconds_per_lookup": 4.356989200459793e-07
+      }
+    },
+    "10000": {
+      "AVL": {
+        "height": 16,
+        "rotation_count": 6946,
+        "color_flips": null,
+        "build_seconds": 0.05483822102542035,
+        "search_seconds_per_lookup": 5.622828198829666e-07
+      },
+      "Red-Black": {
+        "height": 16,
+        "rotation_count": 5806,
+        "color_flips": 5148,
+        "build_seconds": 0.01358708698535338,
+        "search_seconds_per_lookup": 7.125195005210116e-07
+      }
+    },
+    "100000": {
+      "AVL": {
+        "height": 20,
+        "rotation_count": 69976,
+        "color_flips": null,
+        "build_seconds": 0.8577572909998707,
+        "search_seconds_per_lookup": 1.2815526803024113e-06
+      },
+      "Red-Black": {
+        "height": 20,
+        "rotation_count": 58241,
+        "color_flips": 51416,
+        "build_seconds": 0.24925915800849907,
+        "search_seconds_per_lookup": 1.4247641200199724e-06
+      }
+    }
+  },
+  "ascending": {
+    "1000": {
+      "AVL": {
+        "height": 10,
+        "rotation_count": 990,
+        "color_flips": null,
+        "build_seconds": 0.0040486479992978275,
+        "search_seconds_per_lookup": 3.7157439975999296e-07
+      },
+      "Red-Black": {
+        "height": 17,
+        "rotation_count": 983,
+        "color_flips": 978,
+        "build_seconds": 0.001255254988791421,
+        "search_seconds_per_lookup": 3.6338746023830025e-07
+      }
+    },
+    "10000": {
+      "AVL": {
+        "height": 14,
+        "rotation_count": 9986,
+        "color_flips": null,
+        "build_seconds": 0.044983337982557714,
+        "search_seconds_per_lookup": 4.943348997039721e-07
+      },
+      "Red-Black": {
+        "height": 24,
+        "rotation_count": 9976,
+        "color_flips": 9971,
+        "build_seconds": 0.01875830299104564,
+        "search_seconds_per_lookup": 6.716640200465918e-07
+      }
+    },
+    "100000": {
+      "AVL": {
+        "height": 17,
+        "rotation_count": 99983,
+        "color_flips": null,
+        "build_seconds": 0.6300919160130434,
+        "search_seconds_per_lookup": 1.0763742798008025e-06
+      },
+      "Red-Black": {
+        "height": 31,
+        "rotation_count": 99969,
+        "color_flips": 99964,
+        "build_seconds": 0.22627272200770676,
+        "search_seconds_per_lookup": 1.3502890197560191e-06
+      }
+    }
+  },
+  "descending": {
+    "1000": {
+      "AVL": {
+        "height": 10,
+        "rotation_count": 990,
+        "color_flips": null,
+        "build_seconds": 0.003792161005549133,
+        "search_seconds_per_lookup": 3.715369600104168e-07
+      },
+      "Red-Black": {
+        "height": 17,
+        "rotation_count": 983,
+        "color_flips": 978,
+        "build_seconds": 0.0011823569948319346,
+        "search_seconds_per_lookup": 4.421686998102814e-07
+      }
+    },
+    "10000": {
+      "AVL": {
+        "height": 14,
+        "rotation_count": 9986,
+        "color_flips": null,
+        "build_seconds": 0.05032269502407871,
+        "search_seconds_per_lookup": 5.592946999240667e-07
+      },
+      "Red-Black": {
+        "height": 24,
+        "rotation_count": 9976,
+        "color_flips": 9971,
+        "build_seconds": 0.01616085899877362,
+        "search_seconds_per_lookup": 7.1120172040537e-07
+      }
+    },
+    "100000": {
+      "AVL": {
+        "height": 17,
+        "rotation_count": 99983,
+        "color_flips": null,
+        "build_seconds": 0.6810412390041165,
+        "search_seconds_per_lookup": 1.0809215204790234e-06
+      },
+      "Red-Black": {
+        "height": 31,
+        "rotation_count": 99969,
+        "color_flips": 99964,
+        "build_seconds": 0.23414318298455328,
+        "search_seconds_per_lookup": 1.491368740098551e-06
+      }
+    }
+  }
+}
