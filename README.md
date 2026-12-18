@@ -16,12 +16,12 @@ tests, benchmark results and a README.
 | 5 | [`lab5_segment_tree`](lab5_segment_tree/README.md) | Segment tree with range-sum query and point update, plus a console | The lab sheet's scenario gives 24, then 29 |
 | 6 | [`lab6_graphs`](lab6_graphs/README.md) | Graph with BFS, DFS, edge classification and topological sort | A cycle prints `Not a DAG – topological order does not exist.` |
 
-Labs 1 to 4 each have a benchmark that writes its numbers and a figure to that lab's `results/` folder.
+Labs 1 to 4 each have a benchmark that saves a figure to that lab's `results/` folder. Labs 2 to 4 also write their numbers there as JSON; Lab 1 only prints its table.
 Labs 2, 3 and 4 also have a `REPORT.md` (see the note on reports below).
 
 ## Getting started
 
-You need [uv](https://docs.astral.sh/uv/) and Python 3.14 (uv will fetch it).
+You need [uv](https://docs.astral.sh/uv/) and Python 3.14 (uv will fetch it). Lab 3 also compiles a C port with `gcc`; without `gcc` its native tests are skipped and its benchmark cannot run the C part.
 
 ```
 uv sync                  # create .venv and install matplotlib and pytest
@@ -50,7 +50,7 @@ lab1_dynamic_array/      one folder per lab, each with:
   <module>.py              the implementation
   bench_*.py               benchmark (labs 1 to 4)
   tests/                   pytest tests
-  results/                 benchmark numbers (JSON) and figures (PNG)
+  results/                 benchmark figures (PNG), plus numbers (JSON) for labs 2 to 4
   README.md, REPORT.md     how to use it; findings (labs 2 to 4)
 lab2_sorting/ ... lab6_graphs/
 pyproject.toml           dependencies and pytest settings (uv project)
